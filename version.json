@@ -1,16 +1,16 @@
 {
   "min_version": "0.11.0",
-  "version": "0.16.15.0",
-  "notes": "# RMOS 用户服务器 0.16.15.0本版把 0.16.14.0 之后的所有改动合并为正式版（beta1 ~ beta10）。## 新增### 通知机器人（每个用户自己的）- 控制台「机器人通知」：每个用户配置自己的机器人，**通知类型对所有机器人统一生效**  （矿机上线/离线、矿机异常、温度过高、账单到期）+ 安静时段；- **Telegram 机器人**：Bot Token + Chat ID，可配多个；- **QQ 官方机器人**：只填 AppID / AppSecret，服务端通过 QQ 网关 WebSocket **自动发现** openid  （群里 @ 机器人或私聊发一句即可），控制台点「设为目标」；支持被动回复（带 msg_id）与主动消息，  失效 openid 会自动清理并提示刷新；- **企业微信群机器人（新增）**：填群机器人 Webhook 即可，微信生态官方通道，配置一次长期有效、20 条/分钟；- 多个机器人同时派发，互不影响；列表显示最近成功/错误。- 平台管理里原来的 server 级 Telegram 配置页已移除。### 批量插件操作- 批量设置矿机 → 插件：置顶「重启插件」「停用插件」两项整体操作，之后才是各插件安装选择。### 客户端 0.12.26（随服务器自动升级）- 修复「断点续传卡住后切飞行表/重启 miner 都没反应」：下载改为可取消（切换飞行表立即取消旧下载）、  单次 300s、整体 12 分钟预算、连续无进展删除半截文件；- 修复某张显卡算力恒为 0（bus 号部分匹配失败时的映射回退）。## 改进- 矿场统计：GPU 型号行展开后，每个品牌按上侧同样口径统计（总数/在线/故障/离线/最高核心温度/  最高显存温度/平均功耗/总功耗）；- 矿机列表详细样式：「飞行表/VPN/插件」列，VPN/插件图标仅在启用时显示，悬停显示名称与插件版本号；- 首页矿场方块最高温：70–79℃ 黄、≥80℃ 红；- GPU 列表右侧超频参数块加分隔线与浅底色，和实时指标区分。## 修复- QQ 机器人把用户 openid 当群发送导致 11255「用户/群已注销」：改为按发现列表判定类型并自动清理失效目标；- 企业微信机器人弹窗误显示 QQ 字段；- 关掉 RMOS 超频后控制台又显示启用（工况规范化时继承停用状态）；- GPU 统计跨单位相加的算力错误（改为按币种、单位归一后汇总）。## 移动端 / 窄屏（本版重点）- 顶栏在手机上改为两行（品牌+标题 / 工具条），不再把整页撑到 707px；- 矿场页矿机列表不再把页面撑宽，宽表格在容器内横向滚动；- GPU 列表「全部/齿轮」操作列不再被表格覆盖；- 弹窗/批量抽屉在手机上贴边显示、表单按钮自动换行；- 页面缩放不再出现大面积空白。## 升级说明- 直接替换 `rmos-server-linux-amd64`（或 docker 镜像）后重启即可，数据文件向后兼容；- 旧的 server 级 Telegram 配置不会自动迁移到用户机器人：请各账号在「控制台 → 机器人通知」重新添加。",
-  "docker_image": "rmos-server:0.16.15.0",
+  "version": "0.16.15.1",
+  "notes": "# RMOS 用户服务器 0.16.15.1## 本版重点：资源占用与部署方式### 资源占用修复- **存储不再无限膨胀**：同步任务日志、告警、审计、事件、历史峰值都加了保留上限并定期自动清理。  现场实测：用户服务器数据文件从 **51MB 降到 2.3MB**，容器内存从 **289MB 降到约 50MB**。- **心跳不再空写磁盘**：内容没有变化时不再重写整个数据文件；`.bak` 备份改为最多每 10 分钟一份，  大幅降低磁盘 IO 与 GC 压力。- 服务启动时自动清理历史数据，日志里会打印数据规模，方便以后排查是哪一块在增长。### Docker 部署（新增官方镜像）- Docker Hub 官方镜像：`renminos/rmos-server`，每个版本同时发布 `:latest` 和版本号标签  （本版为 `renminos/rmos-server:0.16.15.1`）。- 新增 **docker compose** 部署方式：拉取镜像即可启动，不需要在服务器上构建。- 离线 Docker 发布包（`rmos-server-docker.tar.gz`）继续提供，NAS/无外网环境用 `--build` 构建。### 其它- 用户服务器与总服务器均支持「总服务器地址自动发现」（加密发现文件），无需手工配置地址。- 修复了若干长期运行后的资源问题。## 升级说明- Linux：替换 `rmos-server-linux-amd64` 后重启服务（或控制台一键升级）。- Docker：`docker compose pull && docker compose up -d`（使用官方镜像）。- Windows：替换 `rmos-server.exe` 后重启。- 数据文件向后兼容，直接覆盖程序即可。",
+  "docker_image": "renminos/rmos-server:0.16.15.1",
   "assets": {
     "linux-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.0/rmos-server-linux-amd64",
-      "sha256": "849a5f0fedc275f02592594365679cc3cf75a72beba186ada22cf09d4ef41b70"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.1/rmos-server-linux-amd64",
+      "sha256": "e27ecd06f3c98c4d157a1b2cc49cc7849d264903d8ff520a569a3ee45eab0316"
     },
     "windows-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.0/rmos-server.exe",
-      "sha256": "9a4d1e7a2d7dc9bd0e48d05d353f5434709ac20a39ff877acbce6d42ab96b43d"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.1/rmos-server.exe",
+      "sha256": "1f0f7f1024f42e48d4aa9d9c64a44a6732d2e21722d0b9c57e31c31f72603214"
     }
   }
 }
