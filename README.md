@@ -47,8 +47,55 @@ curl -fsSL https://github.com/renminos/rmos-tools/releases/latest/download/rmos-
 
 ### Docker 部署
 
+**方式一：Docker Hub 镜像（推荐，任意 Docker 主机 / NAS）**
+
 ```bash
-# 下载 Docker 发布包（群晖等 NAS 与普通 Docker 主机通用）
+docker pull renminos/rmos-server:latest
+docker run -d --name rmos-server \
+  --restart unless-stopped \
+  -p 18808:18808 -p 19809:19809 -p 21080-21089:21080-21089 \
+  -e RMOS_MODE=slave -e RMOS_ENV=prod \
+  -e RMOS_ADMIN_USER=admin -e RMOS_ADMIN_PASS='请改成强密码' \
+  -v "$PWD/rmos-data:/app/data" \
+  renminos/rmos-server:latest
+```
+
+**方式二：docker compose（推荐长期使用）**
+
+```yaml
+services:
+  rmos-server:
+    image: renminos/rmos-server:latest
+    container_name: rmos-server
+    restart: unless-stopped
+    ports:
+      - "18808:18808"          # 网页控制台
+      - "19809:19809"          # 矿机通信（必须放通）
+      - "21080-21089:21080-21089"
+    environment:
+      RMOS_MODE: slave
+      RMOS_ENV: prod
+      RMOS_ADMIN_USER: admin
+      RMOS_ADMIN_PASS: "请改成强密码"   # 仅首次初始化用，向导里会重设
+    volumes:
+      - ./data:/app/data       # 数据、控制台、一键升级都在这，删容器不丢数据
+    healthcheck:
+      test: ["CMD", "/app/rmos-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+```
+
+```bash
+docker compose up -d                    # 首次：拉取镜像并启动
+docker compose pull && docker compose up -d   # 升级
+```
+
+镜像同时发布 `:latest` 与版本号标签（如 `renminos/rmos-server:0.16.15.1`），生产环境建议固定版本号。
+
+**方式三：离线 Docker 发布包（无法访问 Docker Hub / 群晖无外网）**
+
+```bash
 curl -fLO https://github.com/renminos/rmos-server/releases/latest/download/rmos-server-docker.tar.gz
 tar -xzf rmos-server-docker.tar.gz && cd docker
 cp .env.example .env
