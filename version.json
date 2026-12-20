@@ -1,16 +1,16 @@
 {
   "min_version": "0.11.0",
-  "version": "0.16.16.0",
-  "notes": "# RMOS 用户服务器 0.16.16.0## 初始化与注册修复- **初始化不再预填服务器名称**：服务器名称必须由用户手动输入；因名称唯一，避免许多人沿用默认名称导致注册失败。重名时总服务器会明确提示“服务器名称已被其他节点占用，请更换名称”，不再允许新实例静默接管同名离线节点。- **创建矿场**：矿场名称输入框去掉提示短句与示例占位，只保留输入框。- **修复新安装服务器注册被拒（401 invalid server registration secret）**：  - 已核对：最新版内置注册密钥与总服务器 52token.top 当前密钥一致，新装服务器连接的发现文件节点为 `43.161.233.51:19808` / `52token.top:19808`。  - 高概率原因：新机器系统时间偏差超过 HMAC 时间戳允许的 ±300 秒（旧版统一报成“注册密钥错误”，极易误判）；也可能是用户服务器（尤其旧 dev compose / 手工环境）设置了错误的 `RMOS_SLAVE_REGISTRATION_SECRET`。  - 现在用户服务器会从平台响应 `Date` 学习平台时间并修正签名时间，遇到 401 自动用平台时间重签重试；总服务器对携带正确密钥头的老客户端不再因时钟偏差拒绝，并在 401 中返回 `code` / `message` / `skew_seconds`，日志记录具体原因；`RMOS_SLAVE_REGISTRATION_SECRET` 在 prod 下与心跳使用同一优先级（显式配置优先，否则内置），错误提示会直接指出是“时间偏差”还是“密钥不匹配”。- 用户服务器 `/healthz` 版本号 0.16.16.0。## 本版包含的其他更新- 矿机 WiFi 设置（配置只存矿机 `/home/rmos/wifi.txt`，服务器不保存；控制台可读取/保存；HiveOS 安装自动带入）。- 新矿机首次超频默认选中默认工况；VPN 全局节点同账号跨矿场可见、全局图标统一为小地球、默认启用并移除启用/停用按钮。- 总服务器 52token.top 支持 `https://52token.top:18808` 直接打开控制台；`https://52token.top` 只跳转到控制台端口，不再在 443 直接渲染控制台。## 升级说明- Linux：替换 `rmos-server-linux-amd64` 后重启服务（或控制台一键升级）。- Docker：`docker compose pull && docker compose up -d`（官方镜像 `renminos/rmos-server:0.16.16.0` / `:latest`）。- Windows：替换 `rmos-server.exe` 后重启。- 数据文件向后兼容。",
-  "docker_image": "renminos/rmos-server:0.16.16.0",
+  "version": "0.16.17.0",
+  "notes": "# RMOS 用户服务器 0.16.17.0## BIOS 页面与主板 BIOS 读取/刷写（需客户端 0.12.33+）- 矿机页签「vBIOS」更名为 **「BIOS」**；页内第一页「本机」更名为 **「本机GPU」**。- 新增右侧两页：**「主板BIOS」**、**「主板BIOS库」**：  - 主板BIOS：显示主板/芯片组/当前 BIOS 厂商、版本、日期（由矿机心跳上报）；可用 **flashrom** 读取当前主板 SPI Flash 到库（读取期间停止挖矿，完成后自动恢复），并从库中选择镜像刷写主板。  - 主板BIOS库：支持上传、下载、删除，**每个 BIOS 都可重命名文件名、写备注**；按 sha256 去重；独立于 GPU vBIOS 库（32 个 / 256 MB 配额）。  - 刷写主板 BIOS 有确认弹窗：先自动备份当前芯片到矿机 `/home/rmos/bios-backups/`，校验镜像大小和 Intel Flash 分区布局（不匹配默认拒绝，可在确认 ROM 属于本主板后勾选忽略），`flashrom -w` 写入并自带校验，随后再回读比对 SHA-256；可选刷写完成后重启矿机（BIOS 生效）；期间矿工停止，避免写入时挖矿。  - 矿机端没有 flashrom 时自动 `apt-get install -y flashrom`；仅支持 Linux 矿机。- **开放 GPU vBIOS 刷写**：本机GPU 每张卡和 vBIOS 库每行都有「刷写」按钮，必须通过确认弹窗（选择目标卡/ROM、强制刷写、完成后重启、风险确认勾选）；刷写前矿工停止，完成后恢复或重启。刷写前请确认 ROM 与显卡型号/显存版本匹配。- 旧版 Agent（<0.12.33）尝试读取/刷写主板 BIOS 时，服务器会明确提示先升级矿机客户端；请在矿机页「升级客户端」或到「平台管理 → 客户端」升级到 0.12.33。- 用户服务器 0.16.17.0 配套客户端 **0.12.33**（已同步到发布列表）。## 升级说明- 用户服务器：替换 `rmos-server-linux-amd64` 后重启；Docker：`docker compose pull && docker compose up -d`。- 矿机客户端：升级到 **0.12.33**（旧 Agent 可使用除主板 BIOS 外的功能；主板 BIOS 需要 0.12.33+）。- 数据文件向后兼容；新增 `mb_bios` 库与 `next_mb_bios_id` 字段，旧数据自动迁移。- 提示：主板 BIOS 刷写不可逆，刷写前请确认 ROM 与主板型号/Flash 布局匹配；不确定时先用「读取当前 BIOS」备份。",
+  "docker_image": "renminos/rmos-server:0.16.17.0",
   "assets": {
     "linux-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.16.0/rmos-server-linux-amd64",
-      "sha256": "79f407d736a68b377dd973f03d9a176979e2eb2056b5eaaae08d2efd7d94951f"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.0/rmos-server-linux-amd64",
+      "sha256": "89152f1591e9d86334dd0789e993c16e29bb1b378161193650a8df278a59f4df"
     },
     "windows-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.16.0/rmos-server.exe",
-      "sha256": "e04d6d9eff9559f405f62d0e0414b57a51c0c8978a7334c490bbb407993c566a"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.0/rmos-server.exe",
+      "sha256": "cea71502bf71498b4c29e2492a1409c6f3dd7bab19df062a96be9ec3fe241745"
     }
   }
 }
