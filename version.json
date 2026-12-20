@@ -1,16 +1,16 @@
 {
   "min_version": "0.11.0",
-  "version": "0.16.15.1",
-  "notes": "# RMOS 用户服务器 0.16.15.1## 本版重点：资源占用与部署方式### 资源占用修复- **存储不再无限膨胀**：同步任务日志、告警、审计、事件、历史峰值都加了保留上限并定期自动清理。  现场实测：用户服务器数据文件从 **51MB 降到 2.3MB**，容器内存从 **289MB 降到约 50MB**。- **心跳不再空写磁盘**：内容没有变化时不再重写整个数据文件；`.bak` 备份改为最多每 10 分钟一份，  大幅降低磁盘 IO 与 GC 压力。- 服务启动时自动清理历史数据，日志里会打印数据规模，方便以后排查是哪一块在增长。### Docker 部署（新增官方镜像）- Docker Hub 官方镜像：`renminos/rmos-server`，每个版本同时发布 `:latest` 和版本号标签  （本版为 `renminos/rmos-server:0.16.15.1`）。- 新增 **docker compose** 部署方式：拉取镜像即可启动，不需要在服务器上构建。- 离线 Docker 发布包（`rmos-server-docker.tar.gz`）继续提供，NAS/无外网环境用 `--build` 构建。### 其它- 用户服务器与总服务器均支持「总服务器地址自动发现」（加密发现文件），无需手工配置地址。- 修复了若干长期运行后的资源问题。## 升级说明- Linux：替换 `rmos-server-linux-amd64` 后重启服务（或控制台一键升级）。- Docker：`docker compose pull && docker compose up -d`（使用官方镜像）。- Windows：替换 `rmos-server.exe` 后重启。- 数据文件向后兼容，直接覆盖程序即可。",
-  "docker_image": "renminos/rmos-server:0.16.15.1",
+  "version": "0.16.16.0",
+  "notes": "# RMOS 用户服务器 0.16.16.0## 初始化与注册修复- **初始化不再预填服务器名称**：服务器名称必须由用户手动输入；因名称唯一，避免许多人沿用默认名称导致注册失败。重名时总服务器会明确提示“服务器名称已被其他节点占用，请更换名称”，不再允许新实例静默接管同名离线节点。- **创建矿场**：矿场名称输入框去掉提示短句与示例占位，只保留输入框。- **修复新安装服务器注册被拒（401 invalid server registration secret）**：  - 已核对：最新版内置注册密钥与总服务器 52token.top 当前密钥一致，新装服务器连接的发现文件节点为 `43.161.233.51:19808` / `52token.top:19808`。  - 高概率原因：新机器系统时间偏差超过 HMAC 时间戳允许的 ±300 秒（旧版统一报成“注册密钥错误”，极易误判）；也可能是用户服务器（尤其旧 dev compose / 手工环境）设置了错误的 `RMOS_SLAVE_REGISTRATION_SECRET`。  - 现在用户服务器会从平台响应 `Date` 学习平台时间并修正签名时间，遇到 401 自动用平台时间重签重试；总服务器对携带正确密钥头的老客户端不再因时钟偏差拒绝，并在 401 中返回 `code` / `message` / `skew_seconds`，日志记录具体原因；`RMOS_SLAVE_REGISTRATION_SECRET` 在 prod 下与心跳使用同一优先级（显式配置优先，否则内置），错误提示会直接指出是“时间偏差”还是“密钥不匹配”。- 用户服务器 `/healthz` 版本号 0.16.16.0。## 本版包含的其他更新- 矿机 WiFi 设置（配置只存矿机 `/home/rmos/wifi.txt`，服务器不保存；控制台可读取/保存；HiveOS 安装自动带入）。- 新矿机首次超频默认选中默认工况；VPN 全局节点同账号跨矿场可见、全局图标统一为小地球、默认启用并移除启用/停用按钮。- 总服务器 52token.top 支持 `https://52token.top:18808` 直接打开控制台；`https://52token.top` 只跳转到控制台端口，不再在 443 直接渲染控制台。## 升级说明- Linux：替换 `rmos-server-linux-amd64` 后重启服务（或控制台一键升级）。- Docker：`docker compose pull && docker compose up -d`（官方镜像 `renminos/rmos-server:0.16.16.0` / `:latest`）。- Windows：替换 `rmos-server.exe` 后重启。- 数据文件向后兼容。",
+  "docker_image": "renminos/rmos-server:0.16.16.0",
   "assets": {
     "linux-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.1/rmos-server-linux-amd64",
-      "sha256": "e27ecd06f3c98c4d157a1b2cc49cc7849d264903d8ff520a569a3ee45eab0316"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.16.0/rmos-server-linux-amd64",
+      "sha256": "79f407d736a68b377dd973f03d9a176979e2eb2056b5eaaae08d2efd7d94951f"
     },
     "windows-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.15.1/rmos-server.exe",
-      "sha256": "1f0f7f1024f42e48d4aa9d9c64a44a6732d2e21722d0b9c57e31c31f72603214"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.16.0/rmos-server.exe",
+      "sha256": "e04d6d9eff9559f405f62d0e0414b57a51c0c8978a7334c490bbb407993c566a"
     }
   }
 }
