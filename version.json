@@ -1,16 +1,16 @@
 {
   "min_version": "0.11.0",
-  "version": "0.16.17.0",
-  "notes": "# RMOS 用户服务器 0.16.17.0## BIOS 页面与主板 BIOS 读取/刷写（需客户端 0.12.33+）- 矿机页签「vBIOS」更名为 **「BIOS」**；页内第一页「本机」更名为 **「本机GPU」**。- 新增右侧两页：**「主板BIOS」**、**「主板BIOS库」**：  - 主板BIOS：显示主板/芯片组/当前 BIOS 厂商、版本、日期（由矿机心跳上报）；可用 **flashrom** 读取当前主板 SPI Flash 到库（读取期间停止挖矿，完成后自动恢复），并从库中选择镜像刷写主板。  - 主板BIOS库：支持上传、下载、删除，**每个 BIOS 都可重命名文件名、写备注**；按 sha256 去重；独立于 GPU vBIOS 库（32 个 / 256 MB 配额）。  - 刷写主板 BIOS 有确认弹窗：先自动备份当前芯片到矿机 `/home/rmos/bios-backups/`，校验镜像大小和 Intel Flash 分区布局（不匹配默认拒绝，可在确认 ROM 属于本主板后勾选忽略），`flashrom -w` 写入并自带校验，随后再回读比对 SHA-256；可选刷写完成后重启矿机（BIOS 生效）；期间矿工停止，避免写入时挖矿。  - 矿机端没有 flashrom 时自动 `apt-get install -y flashrom`；仅支持 Linux 矿机。- **开放 GPU vBIOS 刷写**：本机GPU 每张卡和 vBIOS 库每行都有「刷写」按钮，必须通过确认弹窗（选择目标卡/ROM、强制刷写、完成后重启、风险确认勾选）；刷写前矿工停止，完成后恢复或重启。刷写前请确认 ROM 与显卡型号/显存版本匹配。- 旧版 Agent（<0.12.33）尝试读取/刷写主板 BIOS 时，服务器会明确提示先升级矿机客户端；请在矿机页「升级客户端」或到「平台管理 → 客户端」升级到 0.12.33。- 用户服务器 0.16.17.0 配套客户端 **0.12.33**（已同步到发布列表）。## 升级说明- 用户服务器：替换 `rmos-server-linux-amd64` 后重启；Docker：`docker compose pull && docker compose up -d`。- 矿机客户端：升级到 **0.12.33**（旧 Agent 可使用除主板 BIOS 外的功能；主板 BIOS 需要 0.12.33+）。- 数据文件向后兼容；新增 `mb_bios` 库与 `next_mb_bios_id` 字段，旧数据自动迁移。- 提示：主板 BIOS 刷写不可逆，刷写前请确认 ROM 与主板型号/Flash 布局匹配；不确定时先用「读取当前 BIOS」备份。",
-  "docker_image": "renminos/rmos-server:0.16.17.0",
+  "version": "0.16.17.1",
+  "notes": "# RMOS 用户服务器 0.16.17.1## 矿机 GPU 列表与超频- GPU 列表改版：功耗列显示 `功耗 / W`、显存占用显示 `显存占用 / GB`（数据不再带 GB）并缩窄；核心/显存频率改为 `(+偏移)` / 当前频率两行；新增当前核心电压列；超频参数区去单位、缩窄，新增目标核心电压列。- 新增目标核心电压（mV，0=自动，可小数）：全局、单卡、模板、工况均支持；通过 V/F 曲线写入，支持 RTX 30 与 RTX 50；不设 50 系最低电压限制，由用户自行测试调整；超频设置界面核心电压项带红字警告。- 显存温度改为 NVAPI 热通道直接读取（复刻 OneZeroMiner），不再依赖矿工 stats API；新增当前核心电压；无主显存通道的 3070/CMP 50HX 显示 —。- 旧版客户端（<0.12.36）的被动同步不携带目标电压字段，避免误触发立即下发；建议矿机升级到客户端 **0.12.37**。## 工具与其他- 主板 BIOS 的 flashrom 改为由用户服务器从 rmos-tools 镜像到下载中心，矿机优先本服务器下载、失败自动 GitHub 兜底（不再依赖矿机 apt 安装）。- 配套客户端 **0.12.37**（已同步到客户端发布列表）。## 升级说明- 用户服务器：替换 `rmos-server-linux-amd64` 后重启；Docker：`docker compose pull && docker compose up -d`。- 矿机客户端：控制台「升级客户端」或「平台管理 → 客户端」升级到 0.12.37（显存温度/核心电压/目标电压需要 0.12.36+，0.12.37 为最新）。- 数据文件向后兼容。",
+  "docker_image": "renminos/rmos-server:0.16.17.1",
   "assets": {
     "linux-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.0/rmos-server-linux-amd64",
-      "sha256": "89152f1591e9d86334dd0789e993c16e29bb1b378161193650a8df278a59f4df"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.1/rmos-server-linux-amd64",
+      "sha256": "4d4db0df88fce76a7a71b7bc62d7ae4775f61c0dd93471f26ebf5bd840aa8f20"
     },
     "windows-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.0/rmos-server.exe",
-      "sha256": "cea71502bf71498b4c29e2492a1409c6f3dd7bab19df062a96be9ec3fe241745"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.1/rmos-server.exe",
+      "sha256": "d80ed17fed9018c368a9a1b936f9eac3e865b4e0085523c3b43ffdc1760f9b00"
     }
   }
 }
