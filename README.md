@@ -194,7 +194,8 @@ linux类矿机卸载客户端指令：rmos --uninstall，卸载后会恢复原�
 ## 示例图片
 <img width="1659" height="629" alt="image" src="https://github.com/user-attachments/assets/325304fe-8cdb-4c7e-bd21-b51dcf5e747a" />
 
-<img width="1527" height="944" alt="image" src="https://github.com/user-attachments/assets/9fee4675-117c-47e1-8540-02ad392e1a9e" />
+<img width="1535" height="960" alt="矿机界面" src="https://github.com/user-attachments/assets/db555b8c-617a-47e8-8a38-d583548ebd65" />
+
 
 
 - QQ机器人
