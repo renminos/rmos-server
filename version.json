@@ -1,16 +1,16 @@
 {
   "min_version": "0.11.0",
-  "version": "0.16.17.1",
-  "notes": "# RMOS 用户服务器 0.16.17.1## 矿机 GPU 列表与超频- GPU 列表改版：功耗列显示 `功耗 / W`、显存占用显示 `显存占用 / GB`（数据不再带 GB）并缩窄；核心/显存频率改为 `(+偏移)` / 当前频率两行；新增当前核心电压列；超频参数区去单位、缩窄，新增目标核心电压列。- 新增目标核心电压（mV，0=自动，可小数）：全局、单卡、模板、工况均支持；通过 V/F 曲线写入，支持 RTX 30 与 RTX 50；不设 50 系最低电压限制，由用户自行测试调整；超频设置界面核心电压项带红字警告。- 显存温度改为 NVAPI 热通道直接读取（复刻 OneZeroMiner），不再依赖矿工 stats API；新增当前核心电压；无主显存通道的 3070/CMP 50HX 显示 —。- 旧版客户端（<0.12.36）的被动同步不携带目标电压字段，避免误触发立即下发；建议矿机升级到客户端 **0.12.37**。## 工具与其他- 主板 BIOS 的 flashrom 改为由用户服务器从 rmos-tools 镜像到下载中心，矿机优先本服务器下载、失败自动 GitHub 兜底（不再依赖矿机 apt 安装）。- 配套客户端 **0.12.37**（已同步到客户端发布列表）。## 升级说明- 用户服务器：替换 `rmos-server-linux-amd64` 后重启；Docker：`docker compose pull && docker compose up -d`。- 矿机客户端：控制台「升级客户端」或「平台管理 → 客户端」升级到 0.12.37（显存温度/核心电压/目标电压需要 0.12.36+，0.12.37 为最新）。- 数据文件向后兼容。",
-  "docker_image": "renminos/rmos-server:0.16.17.1",
+  "version": "0.16.17.2",
+  "notes": "## 修复 CPU 矿机（xmrig / 门罗）不显示算力、不显示每个 CPU 算力- **总算力**：CPU 矿机（xmrig 自定义矿工）此前只靠日志解析，通用规则误读 `miner speed 10s/60s/15m` 中的 `10s` 后放弃，导致控制台总算力一直为 0；现新增 xmrig 日志算力解析，并自动为普通 xmrig 启动仅本机回环的只读 HTTP API，读取 `/1/summary`、`/2/backends`，总算力、份额与每线程算力都能稳定上报。- **每 CPU 算力**：把 xmrig 每线程算力按 CPU 亲和性映射到对应逻辑 CPU，心跳新增 `cpu.core_hashrates`；服务端保存并在矿机页“显示 CPU 详情”中展示**每个 CPU 各自的算力**（HiveOS 同款数据来源），不再把整机总算力重复显示在每个 CPU 上。- 需要同时升级矿机客户端到 **0.12.40**（本次随版本发布）；旧客户端仍只显示总算力为 0，旧服务端不会显示逐 CPU 算力。## 初始化向导- 服务器名称提示词改为 **“自定义的服务器名称”**。- 在「模式选择」步骤新增 **「极简登录模式」** 开关（默认关闭，可随时在平台设置修改）；初始化完成后登录页立即按该设置显示极简/正常版式。- 平台设置中的开关文案统一为「极简登录模式」。## 机器人通知- “最近上报”不再显示“刚刚 / N 分钟前”，改为服务器时区下的具体时间 `YYYY-MM-DD HH:mm:ss`。- 新增 **GPU 正常 → 故障** 提醒：按矿机汇总本轮新增故障卡，列出 GPU 序号、型号与原因，并附具体最近上报时间；同故障不重复、首次快照不播报、离线矿机不误报。- 机器人通知类型新增「GPU 故障」开关，默认开启；老数据自动迁移为开启，显式关闭后保持关闭。## 文档与部署- 审核并修正 GitHub `renminos/rmos-server` 的 Docker 部署教程：去掉错误的 `RMOS_ADMIN_USER` / `RMOS_ADMIN_PASS` 填写要求与“默认管理员 admin/rmos123456”描述，改为实际流程（镜像直接启动，首次打开控制台由初始化向导创建管理员账号）；端口说明去掉不需要入站的 19808；补充极简登录模式与局域网模式。- Docker run/compose、离线包、Windows 包与 README 同步更新；用户服务器正式版 **0.16.17.2** 已构建并部署到 NAS（192.168.64.3）。- 升级客户端：**0.12.40**（CPU/xmrig 算力修复必需）；用户服务器：**0.16.17.2**。",
+  "docker_image": "renminos/rmos-server:0.16.17.2",
   "assets": {
     "linux-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.1/rmos-server-linux-amd64",
-      "sha256": "4d4db0df88fce76a7a71b7bc62d7ae4775f61c0dd93471f26ebf5bd840aa8f20"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.2/rmos-server-linux-amd64",
+      "sha256": "ee05af4574877c9a38498eb51a79c146d5a768beb4cb18fe2e5c095b62ff8fff"
     },
     "windows-amd64": {
-      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.1/rmos-server.exe",
-      "sha256": "d80ed17fed9018c368a9a1b936f9eac3e865b4e0085523c3b43ffdc1760f9b00"
+      "url": "https://github.com/renminos/rmos-server/releases/download/RMOS-UserServer-0.16.17.2/rmos-server.exe",
+      "sha256": "63f3cfe7cd1788dd7077f6705d7dc566b0f0e6da89de25b1d5d49910b8344be0"
     }
   }
 }
